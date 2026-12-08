@@ -38,6 +38,20 @@ class ImplicitFTPS(ftplib.FTP_TLS):
         conn, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
         return self.context.wrap_socket(conn, server_hostname=self.host, session=self.sock.session), size
 
+    def upload(self, src, dest, block=65536):
+        """STOR without ftplib's TLS unwrap: Bambu printers never answer the TLS close on the data
+        channel, so storbinary() hangs forever after the last byte and the printer refuses new
+        sessions meanwhile. Close the data socket plainly, give the 226 reply 20 s, then check SIZE."""
+        self.voidcmd("TYPE I")
+        with self.transfercmd(f"STOR {dest}") as conn, open(src, "rb") as fh:
+            while buf := fh.read(block):
+                conn.sendall(buf)
+        try:
+            self.sock.settimeout(20)
+            self.voidresp()
+        except (socket.timeout, ftplib.Error, OSError):
+            pass  # no reply: the size check decides
+
 
 def connect():
     f = ImplicitFTPS()
@@ -67,9 +81,15 @@ if __name__ == "__main__":
         src = Path(args[0])
         dest = args[1] if len(args) > 1 else f"/{src.name}"
         f = connect()
-        with open(src, "rb") as fh:
-            f.storbinary(f"STOR {dest}", fh)
-        f.quit()
-        print(dest)
+        f.upload(src, dest)
+        f.close()  # not quit(): it can wait on the same missing reply
+        g = connect()  # fresh session for the size check
+        try:
+            remote = g.size(dest)
+        finally:
+            g.close()
+        local = src.stat().st_size
+        print(f"{dest}: SD {remote} B, local {local} B -> {'OK' if remote == local else 'MISMATCH'}")
+        sys.exit(0 if remote == local else 1)
     else:
         print(__doc__)
