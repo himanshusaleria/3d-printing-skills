@@ -45,6 +45,7 @@ Needs Bambu Studio installed (opened once, so its presets exist) and [uv](https:
 - **Colours must be `#RRGGBB`.** A bare `RRGGBB` shows as black in Studio's Preview. `slice.py` adds the `#`.
 - **`--change`, `--layer-range` and `--pause` slice twice.** The first pass builds a project that knows every filament. Read the G-code from inside the output `.gcode.3mf`, not a loose `plate_1.gcode`.
 - **Never run two slices in parallel into the same `--out` folder.** They share temporary files, so one fails and the other can come out with the wrong settings.
+- **Separate parts in different colours: `--add other.stl:2 --by-object`.** Each object prints fully before the next, so there's one filament swap per object, not one per layer. Parts must be under the printer's rod clearance (A1: 25 mm) and about the clearance radius apart (A1: 57 mm). `--add` files need distinct names. Seen: a fidget chain + rings, 50 min on one plate vs 59 min on two.
 - **`--pause "Z:msg"` pauses at the start of the layer whose top is Z.** Z is the first layer that covers the pocket. Checked against the printer screen.
 - **Check which nozzle profile the Studio GUI is on.** Ours was left on a 0.2 mm profile while a 0.4 mm nozzle was fitted.
 - **Keep timelapse off.** On the A1 it caused stringing (see `print-doctor`).
@@ -56,6 +57,7 @@ Needs Bambu Studio installed (opened once, so its presets exist) and [uv](https:
 | Finer layers in one height range | shallow slopes, domes, rims | `--layer-range Z1-Z2:0.12` | +11 min on a coffee tray rim, no stair-steps |
 | Scarf seam | smooth round parts where the seam line shows | `--set seam_slope_type=external` | no time or gram cost on one tray |
 | Colour by height | signs, reliefs, two-tone objects | `--change Z:N`, every band ≥ 2 layers | 4 colour changes on one plate, about 1 g purge |
+| Colour per part | kits: chain + rings, base + lid | `--add part.stl:2 --by-object` | one swap per object, ~0.2 g purge |
 | Pause for inserts | hidden magnets, nuts | `--pause "Z:msg"`, pocket = part + 0.2 mm, a dot of glue so the magnet can't jump to the hotend | worked on a fridge magnet |
 | More walls, not more infill | brackets, hooks, tools | `--set wall_loops=4` | general guidance; compare grams in the summary |
 | Arachne walls | thin walls 1–3 mm | `--set wall_generator=arachne` | gap-fill pieces 283 → 46 on a thin shield |

@@ -11,6 +11,8 @@ Usage:
                   [--change Z:N ...]        # switch to filament N at layer top Z mm (colour bands)
                   [--layer-range Z1-Z2:H]   # layer height H mm between Z1 and Z2 (smooth shallow slopes)
                   [--pause "Z:message"]     # pause before the layer whose top is Z (drop in magnets/nuts)
+                  [--add other.stl:N] [--by-object]   # more objects, each on filament N; print each object fully
+                                                      # before the next = one colour swap per object
                   [--out <dir>] [--name <stem>]
 
 Output: <out>/<name>.gcode.3mf. Open it in Bambu Studio to preview. Pressing "Print plate" there RE-SLICES it
@@ -59,6 +61,12 @@ def main():
                     help="layer height H between Z1 and Z2 mm, e.g. --layer-range 28-50:0.12 (repeatable)")
     ap.add_argument("--pause", action="append", default=[], metavar="Z:MESSAGE",
                     help='pause (M400 U1) before printing the layer with top Z mm (the first layer over the pocket), e.g. --pause "2.4:Drop 2 magnets in" (repeatable)')
+    ap.add_argument("--add", action="append", default=[], metavar="FILE:N",
+                    help="add another model to the plate on filament N (main model = filament 1), e.g. --add chain.stl:2 (repeatable)")
+    ap.add_argument("--by-object", action="store_true",
+                    help="print sequence by object: each object finishes before the next, so separate colour objects "
+                         "need one filament swap each instead of one per layer. Parts must stay under the printer's "
+                         "extruder_clearance_height_to_rod (A1: 25 mm) and about extruder_clearance_radius apart")
     ap.add_argument("--plate", default="Textured PEI Plate",
                     help='the CLI defaults to Cool Plate (35°C bed); the A1 ships with "Textured PEI Plate"; check what your plate is')
     a = ap.parse_args()
@@ -78,6 +86,8 @@ def main():
             pdata["support_type"] = "tree(auto)"
         pdata["from"] = "system"
         pdata["curr_bed_type"] = a.plate  # CLI defaults to Cool Plate otherwise
+        if a.by_object:
+            pdata["print_sequence"] = "by object"
         for kv in a.set:
             k, v = kv.split("=", 1)
             pdata[k] = v
@@ -107,20 +117,28 @@ def main():
         print("machine:", machine, "| process:", process, "| filament:", filament,
               "| supports:", "on" if a.support else "off")
 
+        adds = []  # (path, filament number)
+        for ad in a.add:
+            f, _, n = ad.rpartition(":")
+            adds.append((Path(f).resolve(), int(n)))
+            if int(n) > len(fj.split(";")):
+                sys.exit(f"--add {ad}: filament {n} needs {n} presets in --filament (\"A;B\")")
+
         def run(src, outdir, stem):
+            srcs = [str(x) for x in (src if isinstance(src, list) else [src])]
             cmd = [studio_bin(), "--slice", "0", "--arrange", "1", "--orient", "0",
                    "--load-settings", f"{mj};{pj}", "--load-filaments", fj,
-                   "--outputdir", str(outdir), "--export-3mf", f"{stem}.gcode.3mf", str(src)]
+                   "--outputdir", str(outdir), "--export-3mf", f"{stem}.gcode.3mf", *srcs]
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=outdir)  # CLI drops result.json in cwd
             if r.returncode != 0:
                 print(r.stdout[-3000:], r.stderr[-3000:])
                 sys.exit(f"slice failed (exit {r.returncode})")
 
-        if a.change or a.layer_range or a.pause:
+        if a.change or a.layer_range or a.pause or adds:
             # Pass 1 builds a Bambu project that already knows every filament; then add the per-layer
             # changes (Metadata/custom_gcode_per_layer.xml, type 2 = tool change) and/or height-range
             # layer heights (Metadata/layer_config_ranges.xml) and slice it again.
-            run(model, td, "base")
+            run([model] + [f for f, _ in adds], td, "base")
             cols = (a.colour or "").split(";")
             rows = ""
             for c in a.change:  # empty when only --layer-range is used
@@ -139,7 +157,10 @@ def main():
                     if it.filename.startswith("Metadata/plate_1.gcode") or it.filename.endswith(
                             ("custom_gcode_per_layer.xml", "layer_config_ranges.xml")):
                         continue
-                    zout.writestr(it, zin.read(it.filename))
+                    data = zin.read(it.filename)
+                    if adds and it.filename == "Metadata/model_settings.config":
+                        data = set_object_filaments(data.decode(), {model.name: 1, **{f.name: n for f, n in adds}}).encode()
+                    zout.writestr(it, data)
                 if a.change or a.pause:
                     zout.writestr("Metadata/custom_gcode_per_layer.xml", xml)
                 if a.layer_range:
@@ -157,6 +178,25 @@ def main():
     print("sliced ->", res)
     for n, text in check_gcode.read_gcode(res).items():
         check_gcode.analyse(text)
+
+
+def set_object_filaments(cfg, by_name):
+    """Set <metadata key="extruder"> of each <object> (matched by its name = the STL file name) in
+    Metadata/model_settings.config, where Bambu Studio keeps the per-object filament."""
+    import re
+    done = set()
+    def fix(m):
+        block = m.group(0)
+        nm = re.search(r'<metadata key="name" value="([^"]*)"/>', block)
+        if nm and nm.group(1) in by_name:
+            done.add(nm.group(1))
+            block = re.sub(r'(<metadata key="extruder" value=")\d+("/>)', rf'\g<1>{by_name[nm.group(1)]}\2', block, count=1)
+        return block
+    cfg = re.sub(r"<object id=.*?</object>", fix, cfg, flags=re.S)
+    missing = set(by_name) - done
+    if missing:
+        sys.exit(f"set_object_filaments: no object named {sorted(missing)} in the project (two files with the same name?)")
+    return cfg
 
 
 if __name__ == "__main__":

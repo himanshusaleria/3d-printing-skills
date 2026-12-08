@@ -2,6 +2,9 @@
 
 New lessons and fixes, newest first. Each lesson is "seen" (confirmed on a real print) or "general".
 
+## 0.1.2 — 2026-12-08
+- bambu-slice: `slice.py --add other.stl:N --by-object` puts several objects on one plate, each on its own filament, printed one after another (seen). One filament swap per object instead of one per layer, or two separate plates.
+
 ## 0.1.1 — 2026-12-08
 - bambu-lan: `sdcard.py put` no longer hangs after the upload (seen). Python's ftplib waits for a TLS close on the data channel that Bambu printers never send; the printer also refuses new sessions while it waits. The upload now closes the socket plainly and checks the file size on the card.
 
