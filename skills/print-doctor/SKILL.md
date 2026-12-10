@@ -38,6 +38,7 @@ Find out why a print failed, change one thing, and prove the fix with the next p
 | Magnets or inserts stick up above their pockets | **The pocket was designed to the nominal size (seen: 1.0 mm pockets for 1.0 mm magnets)** | Measure the part with calipers. Make the pocket the thickness + 0.2–0.3 mm deep and the diameter + 0.2 mm |
 | Support scars or a stub left behind | Too much support contact (general). Tree supports gave a clean lattice with one small stub on a keychain (seen) | Tree(auto) supports. Turn the part so the scar lands on a face nobody sees |
 | A downloaded multi-part model has floating islands | **The file was exported standing up, with Y as up (seen: 4–16 islands as-is, 0 after a 90° turn)** | Run `pre-print-check`. If "on front (+90 X)" wins by a lot, lay it flat |
+| Print-in-place hinges are loose: a part falls under its own weight and won't hold a pose | **The modelled gaps print free but too loose (seen: plain pin hinges with 0.1–0.3 mm gaps)** | Tighten in the slicer, not the mesh: `xy_contour_compensation` grows every outer wall. Print one joint per value and judge it cold (~1 h), because warm joints feel stuck. Seen: 0 loose, +0.04 holds a pose and still bends, +0.08 fused |
 | Layer shift, elephant's foot, under-extrusion, gaps in top layers | General: a loose belt or a collision; first layer squished too much; a clog or wet filament; too few top layers | Ask for a photo from the side; check one cause at a time |
 
 ## Rules

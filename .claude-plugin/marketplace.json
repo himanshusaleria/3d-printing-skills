@@ -7,7 +7,7 @@
       "name": "3d-printing",
       "source": "./",
       "description": "Diagnose failed prints, check models, slice for Bambu Lab printers, design printable parts, keep a print journal, read the printer over LAN (read-only).",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ]
 }

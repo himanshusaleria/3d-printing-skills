@@ -2,6 +2,9 @@
 
 New lessons and fixes, newest first. Each lesson is "seen" (confirmed on a real print) or "general".
 
+## 0.1.3 — 2026-12-10
+- print-doctor + bambu-slice: loose print-in-place hinges → slicer `xy_contour_compensation` (seen: +0.04 holds a pose, +0.08 fuses); a per-layer outline sim predicts which joints will fuse before you print the whole model.
+
 ## 0.1.2 — 2026-12-08
 - bambu-slice: `slice.py --add other.stl:N --by-object` puts several objects on one plate, each on its own filament, printed one after another (seen). One filament swap per object instead of one per layer, or two separate plates.
 
