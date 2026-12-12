@@ -23,6 +23,9 @@ Language models hallucinate dimensions and misjudge 3D space. So every generated
 | Gaps between separate features | ≥ 0.8 mm | Smaller gaps merge (chairs in a floor plan fused) |
 | Smallest piece | ≥ 2 × 2 mm footprint | Smaller pieces don't stick |
 | Sliding or press fit | Start at 0.2–0.3 mm clearance per side, then tune on a test plate | Printers differ; test it |
+| 1.75 mm filament as an axle or pin | Spinning: hole Ø2.2–2.3. Press fit: hole below the filament size (try Ø1.65 and also a Ø1.70 copy on the same plate); a Ø1.85 hole was loose. | Small holes printed true to size here, not undersize (seen: a Ø1.85 hub was loose on filament) |
+| Two-part bodies (mirror halves) | Give the halves their own locating pins, such as blind Ø1.9 holes with a filament stub. A loose axle through both halves does not line them up. | Ø2.3 axle holes left 0.55 mm of play, so the halves were aligned by hand and glued (seen) |
+| Viewers and renders | Render the exact meshes you will print, coloured only by layer, by object or by separate inlay. No painted-on details. | A render with painted windows looked better than the print could ever look (seen) |
 | Magnet or insert pocket | Depth = measured thickness + 0.2–0.3 mm; diameter + 0.2 mm. Hide it with a pause (`bambu-slice --pause`) and add a dot of glue | 1.0 mm pockets left 1.0 mm magnets sticking up (seen) |
 | Overhangs | ≤ 45° from vertical; no flat ceilings wider than a short bridge | Steeper needs supports |
 | Colour bands, text, reliefs | Every colour layer ≥ 2 layers (0.4 mm); raised text ≥ 0.6 mm | One layer of colour is see-through (seen) |

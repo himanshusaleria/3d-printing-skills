@@ -2,6 +2,9 @@
 
 New lessons and fixes, newest first. Each lesson is "seen" (confirmed on a real print) or "general".
 
+## 0.1.4 — 2026-12-12
+- design-for-print: 1.75 mm filament axles (Ø1.85 hole loose, seen; press fit below 1.75, general), mirror halves need their own locating pins (seen), render only what prints (seen).
+
 ## 0.1.3 — 2026-12-10
 - print-doctor + bambu-slice: loose print-in-place hinges → slicer `xy_contour_compensation` (seen: +0.04 holds a pose, +0.08 fuses); a per-layer outline sim predicts which joints will fuse before you print the whole model.
 

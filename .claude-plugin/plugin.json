@@ -1,6 +1,6 @@
 {
   "name": "3d-printing",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "3D printing skills for Claude Code: diagnose failed prints, check models, slice for Bambu Lab printers, design printable parts, keep a print journal, read the printer over LAN (read-only).",
   "author": { "name": "Himanshu Saleria", "url": "https://github.com/himanshusaleria" },
   "homepage": "https://github.com/himanshusaleria/3d-printing-skills",
