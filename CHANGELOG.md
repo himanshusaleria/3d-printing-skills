@@ -2,6 +2,9 @@
 
 New lessons and fixes, newest first. Each lesson is "seen" (confirmed on a real print) or "general".
 
+## 0.1.5 — 2026-12-12
+- print-doctor: stuck print-in-place joints snap at the tightest joints a clearance sim flags; test those joints first (seen, cause not proven).
+
 ## 0.1.4 — 2026-12-12
 - design-for-print: 1.75 mm filament axles (Ø1.85 hole loose, seen; press fit below 1.75, general), mirror halves need their own locating pins (seen), render only what prints (seen).
 
